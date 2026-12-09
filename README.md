@@ -81,9 +81,8 @@ make zip        # creates minimal-history-button.zip
 
 - Your history is read locally and rendered inside the popup. Nothing is uploaded,
   there is no analytics and no remotely hosted code.
-- Favicons come from the browser's local favicon store. If an icon is unknown, the
-  extension falls back to Google's favicon service and finally to a bundled icon —
-  that fallback is the only possible external request.
+- Favicons use the browser's local favicon store. If that lookup fails, the
+  popup uses a bundled icon. The extension does not contact external favicon services.
 
 ## Project structure
 
