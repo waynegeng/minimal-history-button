@@ -112,11 +112,10 @@ function displayHistory(items) {
     }
 
     const title = item.title || item.url;
-    const domain = getDomain(item.url);
 
     html += `
       <div class="history-item" data-url="${escapeAttr(item.url)}" data-title="${escapeAttr(title)}">
-        <img class="favicon" src="${escapeAttr(faviconSrc(item.url))}" data-domain="${escapeAttr(domain)}" width="16" height="16" alt="">
+        <img class="favicon" src="${escapeAttr(faviconSrc(item.url))}" width="16" height="16" alt="">
         <div class="history-item-title">${escapeHtml(title)}</div>
         <span class="history-item-time">${escapeHtml(timeFormatter.format(visited))}</span>
         <button class="copy-btn copy-title" title="${escapeAttr(t('copyTitle'))}">${COPY_ICON}</button>
@@ -127,19 +126,11 @@ function displayHistory(items) {
 
   list.innerHTML = html;
 
-  // Local (bundled) favicon store is the primary source; use Google's service as a fallback
+  // Keep the fallback inside the extension, even when the browser favicon fails.
   list.querySelectorAll('img.favicon').forEach(img => {
     img.addEventListener('error', () => {
-      if (img.dataset.fallbackApplied) {
-        return;
-      }
-      img.dataset.fallbackApplied = '1';
-      if (img.dataset.domain) {
-        img.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(img.dataset.domain)}&sz=64`;
-      } else {
-        img.src = chrome.runtime.getURL('icons/icon16.png');
-      }
-    });
+      img.src = chrome.runtime.getURL('icons/icon16.png');
+    }, { once: true });
   });
 
   list.querySelectorAll('.history-item').forEach(item => {
@@ -205,17 +196,8 @@ function resetCopyButton(button) {
 }
 
 function faviconSrc(url) {
-  // MV3 favicon API (Chrome 102+ / Brave): resolved from the local favicon store,
-  // so no third-party (google.com) request is required.
+  // MV3 favicon API (Chrome 102+ / Brave): resolved from the local favicon store.
   return chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(url)}&size=32`);
-}
-
-function getDomain(url) {
-  try {
-    return new URL(url).hostname;
-  } catch (error) {
-    return '';
-  }
 }
 
 function dayKey(date) {
